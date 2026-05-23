@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tic Tac Toe</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="game-shell" aria-labelledby="game-title">
+      <section class="scoreboard" aria-label="Scoreboard">
+        <div>
+          <p class="eyebrow">Player</p>
+          <strong id="playerScore">0</strong>
+        </div>
+        <div>
+          <p class="eyebrow">Ties</p>
+          <strong id="tieScore">0</strong>
+        </div>
+        <div>
+          <p class="eyebrow">Computer</p>
+          <strong id="computerScore">0</strong>
+        </div>
+      </section>
+
+      <section class="play-area">
+        <div class="header-row">
+          <div>
+            <p class="eyebrow">Classic board game</p>
+            <h1 id="game-title">Tic Tac Toe</h1>
+          </div>
+          <button class="icon-button" id="resetScoreButton" type="button" aria-label="Reset scores" title="Reset scores">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22">
+              <path d="M5 8a8 8 0 1 1 1.7 11.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M5 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="turn-panel">
+          <p id="statusText" aria-live="polite">Your turn. Place an X.</p>
+          <div class="mark-toggle" aria-label="Choose first player">
+            <button class="toggle-button active" id="playerFirstButton" type="button">You first</button>
+            <button class="toggle-button" id="computerFirstButton" type="button">Computer first</button>
+          </div>
+        </div>
+
+        <div class="board" id="board" role="grid" aria-label="Tic tac toe board">
+          <button class="cell" type="button" role="gridcell" aria-label="Row 1 column 1" data-index="0"></button>
+          <button class="cell" type="button" role="gridcell" aria-label="Row 1 column 2" data-index="1"></button>
+          <button class="cell" type="button" role="gridcell" aria-label="Row 1 column 3" data-index="2"></button>
+          <button class="cell" type="button" role="gridcell" aria-label="Row 2 column 1" data-index="3"></button>
+          <button class="cell" type="button" role="gridcell" aria-label="Row 2 column 2" data-index="4"></button>
+          <button class="cell" type="button" role="gridcell" aria-label="Row 2 column 3" data-index="5"></button>
+          <button class="cell" type="button" role="gridcell" aria-label="Row 3 column 1" data-index="6"></button>
+          <button class="cell" type="button" role="gridcell" aria-label="Row 3 column 2" data-index="7"></button>
+          <button class="cell" type="button" role="gridcell" aria-label="Row 3 column 3" data-index="8"></button>
+        </div>
+
+        <div class="actions">
+          <button class="primary-button" id="newRoundButton" type="button">New round</button>
+        </div>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
