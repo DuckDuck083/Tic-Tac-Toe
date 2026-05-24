@@ -10,7 +10,7 @@
     <main class="game-shell" aria-labelledby="game-title">
       <section class="scoreboard" aria-label="Scoreboard">
         <div>
-          <p class="eyebrow">Player</p>
+          <p class="eyebrow" id="xScoreLabel">Player X</p>
           <strong id="playerScore">0</strong>
         </div>
         <div>
@@ -18,7 +18,7 @@
           <strong id="tieScore">0</strong>
         </div>
         <div>
-          <p class="eyebrow">Computer</p>
+          <p class="eyebrow" id="oScoreLabel">Computer</p>
           <strong id="computerScore">0</strong>
         </div>
       </section>
@@ -39,6 +39,10 @@
 
         <div class="turn-panel">
           <p id="statusText" aria-live="polite">Your turn. Place an X.</p>
+          <div class="mode-toggle" aria-label="Choose game mode">
+            <button class="toggle-button active" id="computerModeButton" type="button">Vs computer</button>
+            <button class="toggle-button" id="localModeButton" type="button">Two players</button>
+          </div>
           <div class="mark-toggle" aria-label="Choose first player">
             <button class="toggle-button active" id="playerFirstButton" type="button">You first</button>
             <button class="toggle-button" id="computerFirstButton" type="button">Computer first</button>

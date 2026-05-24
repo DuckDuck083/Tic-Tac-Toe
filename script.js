@@ -1,5 +1,5 @@
-const PLAYER = "X";
-const COMPUTER = "O";
+const X_MARK = "X";
+const O_MARK = "O";
 const WIN_LINES = [
   [0, 1, 2],
   [3, 4, 5],
@@ -17,6 +17,10 @@ const newRoundButton = document.querySelector("#newRoundButton");
 const resetScoreButton = document.querySelector("#resetScoreButton");
 const playerFirstButton = document.querySelector("#playerFirstButton");
 const computerFirstButton = document.querySelector("#computerFirstButton");
+const computerModeButton = document.querySelector("#computerModeButton");
+const localModeButton = document.querySelector("#localModeButton");
+const xScoreLabel = document.querySelector("#xScoreLabel");
+const oScoreLabel = document.querySelector("#oScoreLabel");
 const playerScore = document.querySelector("#playerScore");
 const computerScore = document.querySelector("#computerScore");
 const tieScore = document.querySelector("#tieScore");
@@ -24,11 +28,13 @@ const tieScore = document.querySelector("#tieScore");
 let board = Array(9).fill("");
 let gameOver = false;
 let inputLocked = false;
-let playerStarts = true;
+let xStarts = true;
+let currentTurn = X_MARK;
+let gameMode = "computer";
 let roundToken = 0;
 let scores = {
-  player: 0,
-  computer: 0,
+  x: 0,
+  o: 0,
   ties: 0,
 };
 
@@ -36,24 +42,44 @@ function renderBoard() {
   cells.forEach((cell, index) => {
     const mark = board[index];
     cell.textContent = mark;
-    cell.classList.toggle("x", mark === PLAYER);
-    cell.classList.toggle("o", mark === COMPUTER);
+    cell.classList.toggle("x", mark === X_MARK);
+    cell.classList.toggle("o", mark === O_MARK);
     cell.classList.remove("win");
     cell.disabled = gameOver || inputLocked || Boolean(mark);
     cell.setAttribute("aria-label", `${cell.dataset.indexLabel || cell.getAttribute("aria-label")}${mark ? `, ${mark}` : ""}`);
   });
 }
 
+function renderControls() {
+  computerModeButton.classList.toggle("active", gameMode === "computer");
+  localModeButton.classList.toggle("active", gameMode === "local");
+  playerFirstButton.classList.toggle("active", xStarts);
+  computerFirstButton.classList.toggle("active", !xStarts);
+
+  xScoreLabel.textContent = gameMode === "computer" ? "Player" : "Player X";
+  oScoreLabel.textContent = gameMode === "computer" ? "Computer" : "Player O";
+  playerFirstButton.textContent = gameMode === "computer" ? "You first" : "X first";
+  computerFirstButton.textContent = gameMode === "computer" ? "Computer first" : "O first";
+}
+
 function renderScores() {
-  playerScore.textContent = scores.player;
-  computerScore.textContent = scores.computer;
+  playerScore.textContent = scores.x;
+  computerScore.textContent = scores.o;
   tieScore.textContent = scores.ties;
 }
 
-function setStartingPlayer(startsWithPlayer) {
-  playerStarts = startsWithPlayer;
-  playerFirstButton.classList.toggle("active", playerStarts);
-  computerFirstButton.classList.toggle("active", !playerStarts);
+function setMode(mode) {
+  if (gameMode === mode) {
+    return;
+  }
+
+  gameMode = mode;
+  resetScores();
+}
+
+function setStartingPlayer(startsWithX) {
+  xStarts = startsWithX;
+  renderControls();
   startRound();
 }
 
@@ -61,11 +87,13 @@ function startRound() {
   roundToken += 1;
   board = Array(9).fill("");
   gameOver = false;
-  inputLocked = !playerStarts;
-  statusText.textContent = playerStarts ? "Your turn. Place an X." : "Computer is choosing a square.";
+  currentTurn = xStarts ? X_MARK : O_MARK;
+  inputLocked = gameMode === "computer" && currentTurn === O_MARK;
+  renderControls();
+  updateTurnMessage();
   renderBoard();
 
-  if (!playerStarts) {
+  if (inputLocked) {
     const activeToken = roundToken;
     window.setTimeout(() => computerMove(activeToken), 350);
   }
@@ -78,37 +106,55 @@ function handleCellClick(event) {
     return;
   }
 
-  board[index] = PLAYER;
+  board[index] = currentTurn;
   renderBoard();
 
   if (finishIfNeeded()) {
     return;
   }
 
-  statusText.textContent = "Computer is choosing a square.";
+  if (gameMode === "local") {
+    currentTurn = currentTurn === X_MARK ? O_MARK : X_MARK;
+    updateTurnMessage();
+    renderBoard();
+    return;
+  }
+
+  currentTurn = O_MARK;
   inputLocked = true;
+  updateTurnMessage();
   renderBoard();
   const activeToken = roundToken;
   window.setTimeout(() => computerMove(activeToken), 420);
 }
 
 function computerMove(activeToken) {
-  if (gameOver || activeToken !== roundToken) {
+  if (gameOver || activeToken !== roundToken || gameMode !== "computer") {
     return;
   }
 
   const bestMove = getBestMove(board);
   if (bestMove !== null) {
-    board[bestMove] = COMPUTER;
+    board[bestMove] = O_MARK;
   }
 
   renderBoard();
 
   if (!finishIfNeeded()) {
+    currentTurn = X_MARK;
     inputLocked = false;
+    updateTurnMessage();
     renderBoard();
-    statusText.textContent = "Your turn. Place an X.";
   }
+}
+
+function updateTurnMessage() {
+  if (gameMode === "local") {
+    statusText.textContent = `Player ${currentTurn}'s turn.`;
+    return;
+  }
+
+  statusText.textContent = currentTurn === X_MARK ? "Your turn. Place an X." : "Computer is choosing a square.";
 }
 
 function finishIfNeeded() {
@@ -119,13 +165,14 @@ function finishIfNeeded() {
   }
 
   gameOver = true;
+  inputLocked = false;
 
-  if (result.winner === PLAYER) {
-    scores.player += 1;
-    statusText.textContent = "You win this round.";
-  } else if (result.winner === COMPUTER) {
-    scores.computer += 1;
-    statusText.textContent = "Computer wins this round.";
+  if (result.winner === X_MARK) {
+    scores.x += 1;
+    statusText.textContent = gameMode === "computer" ? "You win this round." : "Player X wins this round.";
+  } else if (result.winner === O_MARK) {
+    scores.o += 1;
+    statusText.textContent = gameMode === "computer" ? "Computer wins this round." : "Player O wins this round.";
   } else {
     scores.ties += 1;
     statusText.textContent = "Tie game.";
@@ -168,7 +215,7 @@ function getBestMove(currentBoard) {
   let move = availableMoves[0];
 
   for (const index of availableMoves) {
-    currentBoard[index] = COMPUTER;
+    currentBoard[index] = O_MARK;
     const score = minimax(currentBoard, false, 0);
     currentBoard[index] = "";
 
@@ -184,11 +231,11 @@ function getBestMove(currentBoard) {
 function minimax(currentBoard, isComputerTurn, depth) {
   const result = getResult(currentBoard);
 
-  if (result?.winner === COMPUTER) {
+  if (result?.winner === O_MARK) {
     return 10 - depth;
   }
 
-  if (result?.winner === PLAYER) {
+  if (result?.winner === X_MARK) {
     return depth - 10;
   }
 
@@ -201,7 +248,7 @@ function minimax(currentBoard, isComputerTurn, depth) {
   if (isComputerTurn) {
     let bestScore = -Infinity;
     for (const index of availableMoves) {
-      currentBoard[index] = COMPUTER;
+      currentBoard[index] = O_MARK;
       bestScore = Math.max(bestScore, minimax(currentBoard, false, depth + 1));
       currentBoard[index] = "";
     }
@@ -210,7 +257,7 @@ function minimax(currentBoard, isComputerTurn, depth) {
 
   let bestScore = Infinity;
   for (const index of availableMoves) {
-    currentBoard[index] = PLAYER;
+    currentBoard[index] = X_MARK;
     bestScore = Math.min(bestScore, minimax(currentBoard, true, depth + 1));
     currentBoard[index] = "";
   }
@@ -225,8 +272,8 @@ function getAvailableMoves(currentBoard) {
 
 function resetScores() {
   scores = {
-    player: 0,
-    computer: 0,
+    x: 0,
+    o: 0,
     ties: 0,
   };
   renderScores();
@@ -242,6 +289,8 @@ newRoundButton.addEventListener("click", startRound);
 resetScoreButton.addEventListener("click", resetScores);
 playerFirstButton.addEventListener("click", () => setStartingPlayer(true));
 computerFirstButton.addEventListener("click", () => setStartingPlayer(false));
+computerModeButton.addEventListener("click", () => setMode("computer"));
+localModeButton.addEventListener("click", () => setMode("local"));
 
 renderScores();
 startRound();
